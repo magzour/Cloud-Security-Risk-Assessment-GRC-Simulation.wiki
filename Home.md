@@ -135,4 +135,69 @@ Think beyond hardware. **Assets include anything attackers want or can abuse.**
 | Cloud Control | Azure Subscription | Management & billing access |
 | OS | Windows Services | Vulnerable if unpatched |
 
-If it holds value, grants access, or provides privilege, it’s an asset. Assets are not limited to servers; accounts, access pathways, and cloud permissions are also considered
+If it holds value, grants access, or provides privilege, it’s an asset. Assets are not limited to servers; accounts, access pathways, and cloud permissions are also considered.
+
+
+1. Indetify Threats (What Could Go Wrong?)
+
+Threats answer: “What could realistically go wrong?”
+How to Think About Threats
+
+Ask:
+● Who would attack this?
+● How would they access it?
+● What attacks are common in the wild?
+
+### Identified Threats for the assets listed above
+
+| Asset | Threat Scenario |
+| :--- | :--- |
+| Public RDP | Internet brute-force attacks |
+| Admin account | Password compromise |
+| OS | Exploitation of known vulnerabilities |
+| Azure account | Unauthorized configuration changes |
+| Logs | Undetected malicious activity |
+
+3. Identify Vulnerabilities (Why the Threat Could Work)
+Vulnerabilities are weaknesses, not attacks.
+How to Identify Vulnerabilities
+
+A. Review Azure NSGs (Network Security Groups)
+
+In GRC-WIN-VM01 → go to Networking → Network Settings
+When reviewing the configuration, check that a Network Security Group (NSG) is
+attached to either the network interface or the subnet. Make sure that RDP (TCP port
+3389) is allowed in the inbound port rules, with the source set to 'Any' or 'Internet' the action set to 'Allow'. 
+
+**Note: Allowing RDP (TCP port 3389) to access the internet
+increases the risk of brute-force and credential-based attacks and should be
+documented as a security risk.
+
+<img width="1821" height="1152" alt="image" src="https://github.com/user-attachments/assets/884b64b7-ed26-4dbb-a301-028ff6a5d3bd" />
+
+
+B. Check the Authentication Method.
+    Inside the VM: Open Computer Management → Local Users and Groups → Users
+           ● Confirm:
+           ○ azureuser exists
+           ○ Member of the Administrators group
+
+<img width="1577" height="1166" alt="image" src="https://github.com/user-attachments/assets/cfe4a50b-4390-4733-8539-691a1b90b736" />
+
+C. Confirm monitoring is enabled
+    You need to check if both Azure monitorng and OS-level monitoring are enabled
+
+       -Azure Monitoring
+               - In Azure go the GRC-WIN-VM01 and selecting monitoring on the left hand side
+
+If monitoring is not enabled it will prompt you to enable it.
+
+<img width="2209" height="1191" alt="image" src="https://github.com/user-attachments/assets/3aee0dab-6d25-4a66-805a-4b190d29dcaf" />
+
+
+        -OS Level Logging
+              - Inside the VM follow these steps
+                   - Windows key --> Event Viewer --> Windows Logs --> Security
+                   - Confirm the logs are being generated
+
+<img width="1947" height="1447" alt="image" src="https://github.com/user-attachments/assets/ef220f56-ea90-4b36-8acc-736169beace0" />

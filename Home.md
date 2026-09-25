@@ -201,3 +201,224 @@ If monitoring is not enabled it will prompt you to enable it.
                    - Confirm the logs are being generated
 
 <img width="1947" height="1447" alt="image" src="https://github.com/user-attachments/assets/ef220f56-ea90-4b36-8acc-736169beace0" />
+
+
+### D. Assume default OS configuration unless hardened
+
+This assessment assumes that the virtual machine is using a standard Windows Server 2022 setup with no extra security measures beyond what Azure and the operating system provide by default. There are no custom Group Policies, CIS benchmarks, or security standards in place. Windows Defender and Windows Firewall are turned on with their default settings, and no additional host-based security measures have been added unless specified.
+
+#### Identified Vulnerabilities
+
+| Asset | Vulnerability | Why It Matters |
+| :--- | :--- | :--- |
+| Virtual Machine (VM) | RDP exposed to the internet | Increases attack surface |
+| Authentication | No MFA | Password compromise risk |
+| Operating System (OS) | Default hardening | Common exploit target |
+| Monitoring | No SIEM | Attacks may go unnoticed |
+| Identity | Single admin | No accountability |
+
+You don’t need to exploit anything. If something can be abused, it represents a
+
+
+## Step 2: Assign Risk Scores (Quantifying Risk)
+
+After identifying security observations (e.g., exposed RDP, local admin usage, limited monitoring), the next step is to quantify risk. Risk scoring translates technical weaknesses into a format that leadership and stakeholders can understand and prioritize. Instead of saying something is “high risk” subjectively, we apply a repeatable scoring model.
+
+### Risk Scoring Method
+
+* **Likelihood:** 1 (Low) → 5 (High) – How probable it is that the threat will occur?
+* **Impact:** 1 (Low) → 5 (High) – The severity of damage if the threat is realized
+* **Risk Score:** Likelihood × Impact
+
+This model allows risks to be compared consistently, even across different assets or threat types.
+
+| Asset | Vulnerability | Why It Matters |
+| :--- | :--- | :--- |
+| Virtual Machine (VM) | RDP exposed to the internet | Increases attack surface |
+| Authentication | No MFA | Password compromise risk |
+| Operating System (OS) | Default hardening | Common exploit target |
+| Monitoring | No SIEM | Attacks may go unnoticed |
+| Identity | Single admin | No accountability |
+
+---
+
+### A. How to Assign Likelihood
+
+Likelihood measures how realistic a threat is in the current environment.
+
+When assigning likelihood, consider:
+* **Exposure:** Is the asset accessible from the internet (e.g., public IP, open RDP)?
+* **Threat prevalence:** Is this a commonly observed attack technique?
+* **Ease of exploitation:** Does it require advanced skills, or can it be automated?
+* **Existing controls:** Are preventive or detective controls already in place?
+
+> **Example:**  
+> Public RDP endpoints are frequently targeted by automated brute-force attacks, making the likelihood of compromise high, even if no breach has occurred yet.
+
+---
+
+### B. How to Assign Impact
+
+Impact measures the consequence if the threat is successfully exploited.
+
+When assigning impact, ask:
+* Would this result in data loss or data exposure?
+* Could it lead to full system or domain compromise?
+* Would it cause service downtime or operational disruption?
+* Could it impact compliance, reputation, or customer trust?
+
+Impact scores are typically higher when the affected asset has elevated privileges or broad access.
+
+---
+
+### Risk Register (Core GRC Artifact)
+
+| Asset | Threat | Likelihood | Impact | Risk Score | Justification |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| RDP | Brute-force attack | 4 | 4 | 16 | Public Exposure |
+| Admin | Credential compromise | 3 | 5 | 15 | Full System Control |
+| OS | Unpatched vulnerabilities | 3 | 4 | 12 | Common Windows Attack |
+| Azure | Privilege misuse | 2 | 5 | 10 | High Impact |
+| Logs | Undetected attack | 3 | 3 | 9 | Delayed Responses |
+
+**Why this matters:** This step shows how to turn technical findings into business risks. It explains how to use a clear and reasonable approach to assess risks and prioritize solutions based on their impact, rather than just fear. It also highlights how to create the security documents that leaders and auditors expect. Even in a lab setting, this method reflects how real organizations assess, record, and support their security choices.
+
+---
+
+## Step 3: Map Controls to Policies & Frameworks
+
+Now we answer: *“What controls reduce this risk — and what standards do they satisfy?”*
+
+In this step, the goal is to translate identified technical risks into governance-approved security controls and formally align them with recognized industry frameworks. Rather than proposing ad-hoc fixes, this process ensures that every security control can be justified, audited, and traced back to an established standard such as NIST or CIS.
+
+### Framework Selection
+
+When choosing frameworks for mapping controls, it’s essential to select those that address the specific risks in your environment, such as exposed RDP access, credential theft, lack of logging, unpatched systems, and excessive privileges. The NIST Cybersecurity Framework (CSF) provides a structured, risk-based approach linking vulnerabilities to governance and compliance needs, aiding in justifying security decisions. Meanwhile, the CIS Critical Security Controls offer practical guidance for mitigating common attack vectors. Using these frameworks together ensures that implemented controls are aligned with recognized standards and are auditable, rather than relying on random measures or specific tools.
+
+### Control Identification Process
+
+For each risk identified in your environment, the first step is to select an appropriate security control. Controls can be categorized as preventive, detective, or corrective:
+
+* **Preventive controls** stop attacks before they happen, such as restricting access to critical services or enforcing multi-factor authentication.
+* **Detective controls** identify and alert on suspicious or malicious activity, like centralized logging or intrusion detection.
+* **Corrective controls** help mitigate the impact after an incident occurs, such as applying patches or restoring compromised systems.
+
+
+## Step 3: Map Controls to Policies & Frameworks
+
+Now we answer: *“What controls reduce this risk — and what standards do they satisfy?”*
+
+In this step, the goal is to translate identified technical risks into governance-approved security controls and formally align them with recognized industry frameworks. Rather than proposing ad-hoc fixes, this process ensures that every security control can be justified, audited, and traced back to an established standard such as NIST or CIS.
+
+### Framework Selection
+
+When choosing frameworks for mapping controls, it’s essential to select those that address the specific risks in your environment, such as exposed RDP access, credential theft, lack of logging, unpatched systems, and excessive privileges. The NIST Cybersecurity Framework (CSF) provides a structured, risk-based approach linking vulnerabilities to governance and compliance needs, aiding in justifying security decisions. Meanwhile, the CIS Critical Security Controls offer practical guidance for mitigating common attack vectors. Using these frameworks together ensures that implemented controls are aligned with recognized standards and are auditable, rather than relying on random measures or specific tools.
+
+### Control Identification Process
+
+For each risk identified in your environment, the first step is to select an appropriate security control. Controls can be categorized as preventive, detective, or corrective:
+
+* **Preventive controls** stop attacks before they happen, such as restricting access to critical services or enforcing multi-factor authentication.
+* **Detective controls** identify and alert on suspicious or malicious activity, like centralized logging or intrusion detection.
+* **Corrective controls** help mitigate the impact after an incident occurs, such as applying patches or restoring compromised systems.
+
+After selecting a control, map it to an industry framework to ensure it is auditable, traceable, and aligned with best practices. Focus on whether the control meets the framework’s intent rather than the specific tool used. This approach helps learners convert technical risks into governance-approved actions that are defensible during audits or assessments.
+
+#### Control Mapping Table
+
+| Risk | Security Control | Control Type | Framework |
+| :--- | :--- | :--- | :--- |
+| RDP attacks | Restrict IP access | Preventive | CIS 4 |
+| Credential theft | MFA enforcement | Preventive | NIST PR.AC |
+| OS exploits | Patch management | Corrective | CIS 7 |
+| No detection | Centralized logging | Detective | NIST DE.CM |
+| Privilege misuse | RBAC | Preventive | CIS 5 |
+
+**Explanation:**
+* **RDP attacks** are mitigated by restricting inbound access to trusted IP addresses, a preventive control aligned with CIS Control 4, which focuses on secure configuration and controlled network access.
+* **Credential theft** is addressed through multi-factor authentication (MFA), a preventive control mapped to NIST PR.AC, which emphasizes strong identity and access management.
+* **Operating system exploits** are reduced through patch management, a corrective control aligned with CIS Control 7, ensuring vulnerabilities are remediated on time.
+* **Lack of visibility or detection** is mitigated by enabling centralized logging, a detective control mapped to NIST DE.CM, which focuses on continuous monitoring and event detection.
+* **Privilege misuse** is controlled through role-based access control (RBAC), a preventive control aligned with CIS Control 5, enforcing least privilege principles.
+
+Effective security controls must align with recognized frameworks rather than individual preferences or tooling choices. In GRC and compliance contexts, traceability and alignment matter more than the specific technologies used to implement a control.
+
+---
+
+## Step 4: Produce a GRC Risk Assessment Report
+
+This step consolidates all your findings—assets, threats, vulnerabilities, risk scores, and controls—into a professional GRC-style report. This mirrors the documentation that SOC, governance, and compliance teams produce in real enterprises.
+
+The report should be clear, structured, and readable by both technical and non-technical stakeholders.
+
+### Risk Assessment Report
+
+#### 1. Executive Summary
+
+This report summarizes the findings of a cloud security risk assessment conducted on a single Azure-hosted virtual machine, from a Governance, Risk, and Compliance (GRC) perspective.
+
+The goal of this assessment is to identify critical assets, evaluate potential threat scenarios, assess vulnerabilities, quantify risks, and recommend security controls that align with recognized industry frameworks.
+
+The assessment identified several medium-to-high risks, primarily related to exposed remote access, the absence of multi-factor authentication (MFA), inadequate operating system hardening, and limited centralized monitoring. Although no active exploitation was detected, these findings highlight common cloud misconfigurations that could be exploited if not addressed.
+
+#### 2. Scope and Environment
+
+**Assessment Scope:**
+* Single Azure Virtual Machine
+* No additional cloud services or applications included
+* Assessment performed from a GRC (non-exploitative) perspective
+
+| Item | Description |
+| :--- | :--- |
+| Cloud Provider | Microsoft Azure |
+| Resource Group | GRC-Lab |
+| Virtual Machine Name | GRC-WIN-VM01 |
+| Operating System | Windows Server 2022 Datacenter |
+| Access Method | Remote Desktop Protocol (RDP) |
+| Public Exposure | Yes (Public IP enabled) |
+| Administrative Account | azureadmin |
+
+#### 3. Asset, Threat, and Vulnerability Summary
+
+| Asset | Threat | Vulnerability | Why it Matters |
+| :--- | :--- | :--- | :--- |
+| Azure VM | Brute-force attack | RDP exposed to the internet | Easy entry point for attackers |
+| Admin Account | Credential theft | No MFA | Full system compromise possible |
+| OS | Exploitation | Default hardening | Common Windows attack vectors |
+| Logs | Undetected attacks | No centralized logging | Delayed detection of incidents |
+| Azure Subscription | Misconfiguration | Single admin | High-impact if misused |
+
+#### 4. Risk Prioritization
+
+Risks were scored using a standard Likelihood × Impact model.
+
+**Risk Scoring Model:**
+* **Likelihood:** 1 (Low) → 5 (High)
+* **Impact:** 1 (Low) → 5 (High)
+* **Risk Score** = Likelihood × Impact
+
+| Asset | Threat | Likelihood | Impact | Risk Score | Justification |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| RDP | Brute-force attack | 4 | 4 | 16 | Public exposure |
+| Admin | Credential compromise | 3 | 5 | 15 | Full system control |
+| OS | Unpatched vulnerabilities | 3 | 4 | 12 | Common Windows attack |
+| Azure | Privilege misuse | 2 | 5 | 10 | High-impact resource |
+| Logs | Undetected attack | 3 | 3 | 9 | Delayed response |
+
+#### 5. Security Controls & Compliance Mapping
+
+| Risk | Control | Control Type | Framework |
+| :--- | :--- | :--- | :--- |
+| RDP attacks | Restrict inbound IP access | Preventive | CIS 4 |
+| Credential theft | Enforce MFA | Preventive | NIST CSF PR.AC |
+| OS exploits | Patch management | Corrective | CIS 7 |
+| Lack of logging | Centralized logging | Detective | NIST CSF DE.CM |
+| Privilege misuse | RBAC enforcement | Preventive | CIS 5 |
+
+#### 6. Recommended Mitigation Actions
+
+* Restrict RDP access via Network Security Groups (NSGs) to trusted IP ranges.
+* Enable multi-factor authentication (MFA) for all administrative accounts.
+* Apply regular operating system patches and updates.
+* Enable Azure Monitor or Defender for centralized logging and alerts.
+* Implement role-based access control (RBAC) for Azure resources.
